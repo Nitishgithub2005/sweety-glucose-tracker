@@ -145,6 +145,8 @@ export default function App() {
   const [slot, setSlot] = useState('morning_fasting');
   const [valueMgDl, setValueMgDl] = useState('');
   const [editingId, setEditingId] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -241,27 +243,31 @@ export default function App() {
     setNotice('');
   }
 
-async function handleDelete(reading) {
-  const label = SLOT_LABELS[reading.slot] || reading.slot;
-  const confirmed = window.confirm(
-    `Delete ${label} (${reading.value_mg_dl} mg/dL) on ${selectedDate}?`
-  );
-  if (!confirmed) return;
-
-  setError('');
-  setNotice('');
-  try {
-    await apiRequest(`/api/readings/${reading.id}`, { method: 'DELETE', token });
-    if (editingId === reading.id) {
-      setEditingId(null);
-      setValueMgDl('');
-    }
-    setNotice('Reading deleted.');
-    await fetchDashboard();
-  } catch (err) {
-    setError(err.message);
+  function requestDelete(reading) {
+    setPendingDelete(reading);
   }
-}
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    const target = pendingDelete;
+    setError('');
+    setNotice('');
+    setDeleting(true);
+    try {
+      await apiRequest(`/api/readings/${target.id}`, { method: 'DELETE', token });
+      if (editingId === target.id) {
+        setEditingId(null);
+        setValueMgDl('');
+      }
+      setPendingDelete(null);
+      setNotice('Reading deleted.');
+      await fetchDashboard();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   if (!token) {
     return <AuthView onAuth={handleAuth} />;
@@ -390,7 +396,7 @@ async function handleDelete(reading) {
                       <button
                         type="button"
                         className="btn-danger"
-                        onClick={() => handleDelete(r)}
+                        onClick={() => requestDelete(r)}
                       >
                         Delete
                       </button>
@@ -457,6 +463,46 @@ async function handleDelete(reading) {
           </>
         )}
       </div>
+
+      {pendingDelete && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          onClick={() => !deleting && setPendingDelete(null)}
+        >
+          <div className="card modal-card" onClick={(e) => e.stopPropagation()}>
+            <h2 id="delete-modal-title" style={{ marginTop: 0, marginBottom: 8, fontSize: '1.15rem' }}>
+              Delete Reading?
+            </h2>
+            <p className="muted" style={{ marginTop: 0, marginBottom: 18 }}>
+              Remove{' '}
+              <strong>{SLOT_LABELS[pendingDelete.slot] || pendingDelete.slot}</strong>{' '}
+              (<strong>{pendingDelete.value_mg_dl} mg/dL</strong>) for{' '}
+              <strong>{selectedDate}</strong>? This cannot be undone.
+            </p>
+            <div className="actions-row" style={{ justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={deleting}
+                onClick={() => setPendingDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn-danger"
+                disabled={deleting}
+                onClick={confirmDelete}
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
