@@ -2,6 +2,9 @@
 
 A full-stack blood glucose tracking application built with **React,** **Node.js + Express**, and **PostgreSQL 19**.
 
+## Preview
+![Sweety Dashboard](docs/dashboard.png)
+
 ## Features
 
 * **Authentication:** Register and sign in with `bcryptjs` password hashing and JWT bearer tokens. Quick-fill demo account supported (`demo@sweety.app` / `SweetyDemo123!`).
