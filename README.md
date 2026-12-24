@@ -58,5 +58,3 @@ Open `http://localhost:5173` (Vite proxies `/api` requests to `http://localhost:
 | `PUT` | `/api/readings/:id` | Yes | Update a reading |
 | `DELETE` | `/api/readings/:id` | Yes | Delete a reading |
 | `GET` | `/api/reports?period=(daily\|mtd\|monthly)&date=YYYY-MM-DD` | Yes | Aggregated glucose stats |
-END_B64
-)"
