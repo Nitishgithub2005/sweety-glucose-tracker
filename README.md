@@ -203,3 +203,14 @@ psql -h localhost -p 5432 -U postgres -d sweety -c "SELECT r.id, u.email, r.read
 | `PUT` | `/api/readings/:id` | Yes | Update an existing reading | 
 | `DELETE` | `/api/readings/:id` | Yes | Delete a reading | 
 | `GET` | `/api/reports?period=PERIOD&date=YYYY-MM-DD` | Yes | Get SQL-aggregated glucose stats (`daily`, `mtd`, or `monthly`) |
+
+## Notes
+Assumptions
+- Each user can only view and manage their own glucose readings.
+- Only one reading is allowed per slot per day (`morning_fasting`, `after_breakfast`, `after_lunch`, `after_dinner`), with values between 40 and 600 mg/dL.
+- Dates are stored as `YYYY-MM-DD` in PostgreSQL and API calls to avoid timezone shifts, and shown as `dd/mm/yyyy` in the UI.
+
+What I'd improve with more time
+- Add pagination on `GET /api/readings`.
+- Add simple reminders (e.g., in-app/notification ) so users don't miss daily slots.
+- Add a Docker setup for consistent local/reviewer runs 
