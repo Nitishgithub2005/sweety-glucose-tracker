@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
 import readingsRoutes from './routes/readings.js';
+import reportsRoutes from './routes/reports.js';
 import { pool } from './db.js';
 
 dotenv.config();
@@ -24,6 +25,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingsRoutes);
+app.use('/api/reports', reportsRoutes);
 
 app.listen(port, () => {
   console.log(`Sweety API listening on http://localhost:${port}`);
