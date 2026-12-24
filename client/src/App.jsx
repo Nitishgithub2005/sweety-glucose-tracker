@@ -18,6 +18,12 @@ const SLOT_LABELS = Object.fromEntries(SLOTS.map((s) => [s.value, s.label]));
 function getTodayDateString() {
   return new Date().toISOString().slice(0, 10);
 }
+function formatDisplayDate(isoDate) {
+  if (!isoDate) return '';
+  const [year, month, day] = String(isoDate).split('-');
+  if (!year || !month || !day) return isoDate;
+  return `${day}/${month}/${year}`;
+}
 
 function AuthView({ onAuth }) {
   const [mode, setMode] = useState('login');
@@ -273,9 +279,241 @@ export default function App() {
     return <AuthView onAuth={handleAuth} />;
   }
 
-  return (
+  // return (
+  //   <div className="container">
+  //     <div className="header">
+  //       <div>
+  //         <h1>Sweety</h1>
+  //         <p>Signed in as {user?.name || user?.email}</p>
+  //       </div>
+  //       <button type="button" className="btn-secondary" onClick={handleLogout}>
+  //         Sign Out
+  //       </button>
+  //     </div>
+
+  //     {error && <div className="error">{error}</div>}
+  //     {notice && <div className="success">{notice}</div>}
+
+  //     <div className="card">
+  //       <div className="actions-row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
+  //         <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
+  //           {editingId ? 'Edit Reading' : 'Log Reading'}
+  //         </h2>
+  //         <div className="actions-row">
+  //           <label htmlFor="selectedDate">Date</label>
+  //           <input
+  //             id="selectedDate"
+  //             type="date"
+  //             max={today}
+  //             value={selectedDate}
+  //             onChange={(e) => {
+  //               setSelectedDate(e.target.value);
+  //               setEditingId(null);
+  //               setError('');
+  //               setNotice('');
+  //             }}
+  //           />
+  //         </div>
+  //       </div>
+
+  //       <form className="form-grid" onSubmit={handleSaveReading}>
+  //         <div className="field">
+  //           <label htmlFor="slot">Slot</label>
+  //           <select
+  //             id="slot"
+  //             value={slot}
+  //             onChange={(e) => setSlot(e.target.value)}
+  //           >
+  //             {SLOTS.map((s) => (
+  //               <option key={s.value} value={s.value}>
+  //                 {s.label}
+  //               </option>
+  //             ))}
+  //           </select>
+  //         </div>
+
+  //         <div className="field">
+  //           <label htmlFor="valueMgDl">Glucose (mg/dL)</label>
+  //           <input
+  //             id="valueMgDl"
+  //             type="number"
+  //             min="40"
+  //             max="600"
+  //             step="1"
+  //             placeholder="e.g. 110"
+  //             value={valueMgDl}
+  //             onChange={(e) => setValueMgDl(e.target.value)}
+  //             required
+  //           />
+  //         </div>
+
+  //         <div className="actions-row">
+  //           <button type="submit" className="btn-primary" disabled={submitting}>
+  //             {submitting ? 'Saving...' : editingId ? 'Update' : 'Add Reading'}
+  //           </button>
+  //           {editingId && (
+  //             <button
+  //               type="button"
+  //               className="btn-secondary"
+  //               onClick={() => {
+  //                 setEditingId(null);
+  //                 setValueMgDl('');
+  //               }}
+  //             >
+  //               Cancel
+  //             </button>
+  //           )}
+  //         </div>
+  //       </form>
+  //     </div>
+
+  //     <div className="card">
+  //       <h2 style={{ marginTop: 0, marginBottom: 8, fontSize: '1.15rem' }}>
+  //         Readings for {selectedDate} ({readings.length}/4)
+  //       </h2>
+
+  //       {loadingData && readings.length === 0 ? (
+  //         <p className="muted">Loading readings...</p>
+  //       ) : readings.length === 0 ? (
+  //         <p className="muted">No readings logged for this date.</p>
+  //       ) : (
+  //         <table>
+  //           <thead>
+  //             <tr>
+  //               <th>Slot</th>
+  //               <th>Value (mg/dL)</th>
+  //               <th>Actions</th>
+  //             </tr>
+  //           </thead>
+  //           <tbody>
+  //             {readings.map((r) => (
+  //               <tr key={r.id}>
+  //                 <td>{SLOT_LABELS[r.slot] || r.slot}</td>
+  //                 <td><strong>{r.value_mg_dl}</strong></td>
+  //                 <td>
+  //                   <div className="actions-row">
+  //                     <button
+  //                       type="button"
+  //                       className="btn-secondary"
+  //                       onClick={() => handleEdit(r)}
+  //                     >
+  //                       Edit
+  //                     </button>
+  //                     <button
+  //                       type="button"
+  //                       className="btn-danger"
+  //                       onClick={() => requestDelete(r)}
+  //                     >
+  //                       Delete
+  //                     </button>
+  //                   </div>
+  //                 </td>
+  //               </tr>
+  //             ))}
+  //           </tbody>
+  //         </table>
+  //       )}
+  //     </div>
+
+  //     <div className="card">
+  //       <h2 style={{ marginTop: 0, marginBottom: 12, fontSize: '1.15rem' }}>
+  //         Reports
+  //       </h2>
+
+  //       <div className="tabs">
+  //         {[
+  //           { id: 'daily', label: 'Daily' },
+  //           { id: 'mtd', label: 'Month to Date' },
+  //           { id: 'monthly', label: 'Prior Month' },
+  //         ].map((t) => (
+  //           <button
+  //             key={t.id}
+  //             type="button"
+  //             className={`tab ${period === t.id ? 'active' : ''}`}
+  //             onClick={() => setPeriod(t.id)}
+  //           >
+  //             {t.label}
+  //           </button>
+  //         ))}
+  //       </div>
+
+  //       {report && (
+  //         <>
+  //           <p className="muted" style={{ margin: 0 }}>
+  //             Range: {report.range.start} to {report.range.end}
+  //           </p>
+  //           <div className="stats-grid">
+  //             <div className="stat">
+  //               <div className="stat-label">Count</div>
+  //               <div className="stat-value">{report.summary.count}</div>
+  //             </div>
+  //             <div className="stat">
+  //               <div className="stat-label">Average</div>
+  //               <div className="stat-value">
+  //                 {report.summary.average !== null ? `${report.summary.average}` : '—'}
+  //               </div>
+  //             </div>
+  //             <div className="stat">
+  //               <div className="stat-label">Min</div>
+  //               <div className="stat-value">
+  //                 {report.summary.min !== null ? `${report.summary.min}` : '—'}
+  //               </div>
+  //             </div>
+  //             <div className="stat">
+  //               <div className="stat-label">Max</div>
+  //               <div className="stat-value">
+  //                 {report.summary.max !== null ? `${report.summary.max}` : '—'}
+  //               </div>
+  //             </div>
+  //           </div>
+  //         </>
+  //       )}
+  //     </div>
+
+  //     {pendingDelete && (
+  //       <div
+  //         className="modal-backdrop"
+  //         role="dialog"
+  //         aria-modal="true"
+  //         aria-labelledby="delete-modal-title"
+  //         onClick={() => !deleting && setPendingDelete(null)}
+  //       >
+  //         <div className="card modal-card" onClick={(e) => e.stopPropagation()}>
+  //           <h2 id="delete-modal-title" style={{ marginTop: 0, marginBottom: 8, fontSize: '1.15rem' }}>
+  //             Delete Reading?
+  //           </h2>
+  //           <p className="muted" style={{ marginTop: 0, marginBottom: 18 }}>
+  //             Remove{' '}
+  //             <strong>{SLOT_LABELS[pendingDelete.slot] || pendingDelete.slot}</strong>{' '}
+  //             (<strong>{pendingDelete.value_mg_dl} mg/dL</strong>) for{' '}
+  //             <strong>{selectedDate}</strong>? This cannot be undone.
+  //           </p>
+  //           <div className="actions-row" style={{ justifyContent: 'flex-end' }}>
+  //             <button
+  //               type="button"
+  //               className="btn-secondary"
+  //               disabled={deleting}
+  //               onClick={() => setPendingDelete(null)}
+  //             >
+  //               Cancel
+  //             </button>
+  //             <button
+  //               type="button"
+  //               className="btn-danger"
+  //               disabled={deleting}
+  //               onClick={confirmDelete}
+  //             >
+  //               {deleting ? 'Deleting...' : 'Delete'}
+  //             </button>
+  //           </div>
+  //         </div>
+  //       </div>
+  //     )}
+  //   </div>
+  // );
+return (
     <div className="container">
-      <div className="header">
+      <header className="header">
         <div>
           <h1>Sweety</h1>
           <p>Signed in as {user?.name || user?.email}</p>
@@ -283,185 +521,193 @@ export default function App() {
         <button type="button" className="btn-secondary" onClick={handleLogout}>
           Sign Out
         </button>
-      </div>
+      </header>
 
       {error && <div className="error">{error}</div>}
       {notice && <div className="success">{notice}</div>}
 
-      <div className="card">
-        <div className="actions-row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
-            {editingId ? 'Edit Reading' : 'Log Reading'}
-          </h2>
-          <div className="actions-row">
-            <label htmlFor="selectedDate">Date</label>
-            <input
-              id="selectedDate"
-              type="date"
-              max={today}
-              value={selectedDate}
-              onChange={(e) => {
-                setSelectedDate(e.target.value);
-                setEditingId(null);
-                setError('');
-                setNotice('');
-              }}
-            />
-          </div>
-        </div>
-
-        <form className="form-grid" onSubmit={handleSaveReading}>
-          <div className="field">
-            <label htmlFor="slot">Slot</label>
-            <select
-              id="slot"
-              value={slot}
-              onChange={(e) => setSlot(e.target.value)}
-            >
-              {SLOTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="valueMgDl">Glucose (mg/dL)</label>
-            <input
-              id="valueMgDl"
-              type="number"
-              min="40"
-              max="600"
-              step="1"
-              placeholder="e.g. 110"
-              value={valueMgDl}
-              onChange={(e) => setValueMgDl(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="actions-row">
-            <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Saving...' : editingId ? 'Update' : 'Add Reading'}
-            </button>
-            {editingId && (
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => {
-                  setEditingId(null);
-                  setValueMgDl('');
-                }}
-              >
-                Cancel
-              </button>
+      {/* Top Hero: Reports & KPI Strip */}
+      <section className="card reports-hero">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">Reports</h2>
+            {report && (
+              <p className="muted" style={{ margin: '2px 0 0' }}>
+                {formatDisplayDate(report.range.start)} to {formatDisplayDate(report.range.end)}
+              </p>
             )}
           </div>
-        </form>
-      </div>
 
-      <div className="card">
-        <h2 style={{ marginTop: 0, marginBottom: 8, fontSize: '1.15rem' }}>
-          Readings for {selectedDate} ({readings.length}/4)
-        </h2>
-
-        {loadingData && readings.length === 0 ? (
-          <p className="muted">Loading readings...</p>
-        ) : readings.length === 0 ? (
-          <p className="muted">No readings logged for this date.</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Slot</th>
-                <th>Value (mg/dL)</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {readings.map((r) => (
-                <tr key={r.id}>
-                  <td>{SLOT_LABELS[r.slot] || r.slot}</td>
-                  <td><strong>{r.value_mg_dl}</strong></td>
-                  <td>
-                    <div className="actions-row">
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() => handleEdit(r)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-danger"
-                        onClick={() => requestDelete(r)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      <div className="card">
-        <h2 style={{ marginTop: 0, marginBottom: 12, fontSize: '1.15rem' }}>
-          Reports
-        </h2>
-
-        <div className="tabs">
-          {[
-            { id: 'daily', label: 'Daily' },
-            { id: 'mtd', label: 'Month to Date' },
-            { id: 'monthly', label: 'Prior Month' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`tab ${period === t.id ? 'active' : ''}`}
-              onClick={() => setPeriod(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
+          <div className="tabs" style={{ marginBottom: 0 }}>
+            {[
+              { id: 'daily', label: 'Daily' },
+              { id: 'mtd', label: 'Month to Date' },
+              { id: 'monthly', label: 'Prior Month' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`tab ${period === t.id ? 'active' : ''}`}
+                onClick={() => setPeriod(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {report && (
-          <>
-            <p className="muted" style={{ margin: 0 }}>
-              Range: {report.range.start} to {report.range.end}
-            </p>
-            <div className="stats-grid">
-              <div className="stat">
-                <div className="stat-label">Count</div>
-                <div className="stat-value">{report.summary.count}</div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Average</div>
-                <div className="stat-value">
-                  {report.summary.average !== null ? `${report.summary.average}` : '—'}
-                </div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Min</div>
-                <div className="stat-value">
-                  {report.summary.min !== null ? `${report.summary.min}` : '—'}
-                </div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Max</div>
-                <div className="stat-value">
-                  {report.summary.max !== null ? `${report.summary.max}` : '—'}
-                </div>
+          <div className="stats-grid">
+            <div className="stat">
+              <div className="stat-label">Count</div>
+              <div className="stat-value">{report.summary.count}</div>
+            </div>
+            <div className="stat">
+              <div className="stat-label">Average</div>
+              <div className="stat-value">
+                {report.summary.average !== null ? `${report.summary.average}` : '—'}
               </div>
             </div>
-          </>
+            <div className="stat">
+              <div className="stat-label">Min</div>
+              <div className="stat-value">
+                {report.summary.min !== null ? `${report.summary.min}` : '—'}
+              </div>
+            </div>
+            <div className="stat">
+              <div className="stat-label">Max</div>
+              <div className="stat-value">
+                {report.summary.max !== null ? `${report.summary.max}` : '—'}
+              </div>
+            </div>
+          </div>
         )}
+      </section>
+
+      {/* Main 2-Column Workspace */}
+      <div className="dashboard-grid">
+        <aside className="card form-panel">
+          <h2 className="card-title" style={{ marginBottom: 14 }}>
+            {editingId ? 'Edit Reading' : 'Log Reading'}
+          </h2>
+
+          <form onSubmit={handleSaveReading}>
+            <div className="field">
+              <label htmlFor="selectedDate">Date</label>
+              <input
+                id="selectedDate"
+                type="date"
+                max={today}
+                value={selectedDate}
+                onChange={(e) => {
+                  setSelectedDate(e.target.value);
+                  setEditingId(null);
+                  setError('');
+                  setNotice('');
+                }}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="slot">Slot</label>
+              <select
+                id="slot"
+                value={slot}
+                onChange={(e) => setSlot(e.target.value)}
+              >
+                {SLOTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="valueMgDl">Glucose (mg/dL)</label>
+              <input
+                id="valueMgDl"
+                type="number"
+                min="40"
+                max="600"
+                step="1"
+                placeholder="e.g. 110"
+                value={valueMgDl}
+                onChange={(e) => setValueMgDl(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="actions-row" style={{ marginTop: 16 }}>
+              <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={submitting}>
+                {submitting ? 'Saving...' : editingId ? 'Update Reading' : 'Add Reading'}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setEditingId(null);
+                    setValueMgDl('');
+                  }}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+        </aside>
+
+        <section className="card">
+          <div className="card-head">
+            <h2 className="card-title">Readings for {selectedDate}</h2>
+            <span className="pill">{readings.length} / 4 logged</span>
+          </div>
+
+          {loadingData && readings.length === 0 ? (
+            <p className="muted">Loading readings...</p>
+          ) : readings.length === 0 ? (
+            <p className="muted">No readings logged for this date.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Value (mg/dL)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {readings.map((r) => (
+                  <tr key={r.id}>
+                    <td>{SLOT_LABELS[r.slot] || r.slot}</td>
+                    <td>
+                      <strong>{r.value_mg_dl}</strong>
+                    </td>
+                    <td>
+                      <div className="actions-row">
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => handleEdit(r)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-danger"
+                          onClick={() => requestDelete(r)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
       </div>
 
       {pendingDelete && (
@@ -473,7 +719,7 @@ export default function App() {
           onClick={() => !deleting && setPendingDelete(null)}
         >
           <div className="card modal-card" onClick={(e) => e.stopPropagation()}>
-            <h2 id="delete-modal-title" style={{ marginTop: 0, marginBottom: 8, fontSize: '1.15rem' }}>
+            <h2 id="delete-modal-title" className="card-title" style={{ marginBottom: 8 }}>
               Delete Reading?
             </h2>
             <p className="muted" style={{ marginTop: 0, marginBottom: 18 }}>
