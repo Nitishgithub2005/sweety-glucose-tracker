@@ -211,6 +211,7 @@ Assumptions
 - Dates are stored as `YYYY-MM-DD` in PostgreSQL and API calls to avoid timezone shifts, and shown as `dd/mm/yyyy` in the UI.
 
 What I'd improve with more time
+- Add an optional short note/tag per reading (ex: "ate late", "after workout") so users have context for spikes or drops.
+- Add color-coded range indicators (low / in-range / high) next to each reading based on target thresholds.
+- Add simple reminders (ex: in-app/notification ) so users don't miss daily slots.
 - Add pagination on `GET /api/readings`.
-- Add simple reminders (e.g., in-app/notification ) so users don't miss daily slots.
-- Add a Docker setup for consistent local/reviewer runs 
