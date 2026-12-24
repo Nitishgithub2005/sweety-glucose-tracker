@@ -202,4 +202,4 @@ psql -h localhost -p 5432 -U postgres -d sweety -c "SELECT r.id, u.email, r.read
 | `POST` | `/api/readings` | Yes | Create a glucose reading | 
 | `PUT` | `/api/readings/:id` | Yes | Update an existing reading | 
 | `DELETE` | `/api/readings/:id` | Yes | Delete a reading | 
-| `GET` | `/api/reports?period=(daily|mtd|monthly)&date=YYYY-MM-DD` | Yes | Get SQL-aggregated glucose stats | 
+| `GET` | `/api/reports?period=PERIOD&date=YYYY-MM-DD` | Yes | Get SQL-aggregated glucose stats (`daily`, `mtd`, or `monthly`) |
