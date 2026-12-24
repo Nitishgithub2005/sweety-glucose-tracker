@@ -241,21 +241,27 @@ export default function App() {
     setNotice('');
   }
 
-  async function handleDelete(id) {
-    setError('');
-    setNotice('');
-    try {
-      await apiRequest(`/api/readings/${id}`, { method: 'DELETE', token });
-      if (editingId === id) {
-        setEditingId(null);
-        setValueMgDl('');
-      }
-      setNotice('Reading deleted.');
-      await fetchDashboard();
-    } catch (err) {
-      setError(err.message);
+async function handleDelete(reading) {
+  const label = SLOT_LABELS[reading.slot] || reading.slot;
+  const confirmed = window.confirm(
+    `Delete ${label} (${reading.value_mg_dl} mg/dL) on ${selectedDate}?`
+  );
+  if (!confirmed) return;
+
+  setError('');
+  setNotice('');
+  try {
+    await apiRequest(`/api/readings/${reading.id}`, { method: 'DELETE', token });
+    if (editingId === reading.id) {
+      setEditingId(null);
+      setValueMgDl('');
     }
+    setNotice('Reading deleted.');
+    await fetchDashboard();
+  } catch (err) {
+    setError(err.message);
   }
+}
 
   if (!token) {
     return <AuthView onAuth={handleAuth} />;
@@ -384,7 +390,7 @@ export default function App() {
                       <button
                         type="button"
                         className="btn-danger"
-                        onClick={() => handleDelete(r.id)}
+                        onClick={() => handleDelete(r)}
                       >
                         Delete
                       </button>
