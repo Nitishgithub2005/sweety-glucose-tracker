@@ -660,7 +660,7 @@ return (
 
         <section className="card">
           <div className="card-head">
-            <h2 className="card-title">Readings for {selectedDate}</h2>
+           <h2 className="card-title">Readings for {formatDisplayDate(selectedDate)}</h2>
             <span className="pill">{readings.length} / 4 logged</span>
           </div>
 
@@ -726,7 +726,7 @@ return (
               Remove{' '}
               <strong>{SLOT_LABELS[pendingDelete.slot] || pendingDelete.slot}</strong>{' '}
               (<strong>{pendingDelete.value_mg_dl} mg/dL</strong>) for{' '}
-              <strong>{selectedDate}</strong>? This cannot be undone.
+              <strong>{formatDisplayDate(selectedDate)}</strong>? This cannot be undone.
             </p>
             <div className="actions-row" style={{ justifyContent: 'flex-end' }}>
               <button
