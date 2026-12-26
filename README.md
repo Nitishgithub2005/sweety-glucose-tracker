@@ -218,3 +218,15 @@ What I'd improve with more time
 - Add color-coded range indicators (low / in-range / high) next to each reading based on target thresholds.
 - Add simple reminders (ex: in-app/notification ) so users don't miss daily slots.
 - Add pagination on `GET /api/readings`.
+
+
+## Quick Start with Docker
+
+**Prerequisite:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+
+```bash
+# 1. Start PostgreSQL, API, and frontend
+docker compose up --build -d
+
+# 2. Seed the demo account (first run only)
+DATABASE_URL=postgres://postgres:password@localhost:5433/sweety node db/seed.js
