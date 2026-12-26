@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: sweety
+    ports:
+      - "5433:5432"
+    volumes:
+      - sweety_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sweety"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 5001
+      DATABASE_URL: postgres://postgres:password@db:5432/sweety
+      JWT_SECRET: dev_docker_jwt_secret_change_in_prod
+      CLIENT_ORIGIN: http://localhost:5173
+    ports:
+      - "5001:5001"
+
+  client:
+    build: ./client
+    restart: unless-stopped
+    depends_on:
+      - server
+    environment:
+      VITE_PROXY_TARGET: http://server:5001
+    ports:
+      - "5173:5173"
+
+volumes:
+  sweety_pgdata:
